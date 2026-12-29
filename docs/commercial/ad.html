@@ -1,0 +1,272 @@
+<!doctype html>
+<!-- SwaraVeda commercial, 30 s at 1920x1080. render.js calls window.render(t) for every frame.
+     All screens are real screenshots of swara-veda.vercel.app (see assets/). -->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Noto+Sans+Kannada:wght@500;600&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  body { font-family: 'Inter Tight', 'Inter', sans-serif; color: #f5f5f7; -webkit-font-smoothing: antialiased; }
+  .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .center { position: absolute; left: 0; right: 0; text-align: center; }
+  .big { font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; }
+  .grey { color: #86868b; }
+  .line { display: block; overflow: hidden; padding: 0.06em 0 0.1em; }
+  .w { display: inline-block; will-change: transform, opacity, filter; }
+  .grad-saffron { background: linear-gradient(100deg, #ffb35c 0%, #ff7a1a 45%, #e0531f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .grad-blue { background: linear-gradient(100deg, #9fb4ff 0%, #5b7cff 55%, #3a5bff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.0; }
+
+  /* laptop (a generic one, drawn here) */
+  .laptop { position: absolute; left: 50%; top: 50%; width: 1300px; margin-left: -650px; margin-top: -401px; transform-style: preserve-3d; transform-origin: 50% 100%; }
+  .lid { position: relative; width: 1300px; height: 772px; border-radius: 30px; background: #0b0b0d; padding: 22px 22px 28px;
+         box-shadow: 0 0 0 2px #2b2b30, inset 0 0 0 1px #1c1c20; }
+  .lid .glass { position: relative; width: 100%; height: 100%; border-radius: 10px; overflow: hidden; background: #111; }
+  .lid img, .phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .reflect { position: absolute; inset: 0; pointer-events: none;
+             background: linear-gradient(115deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 32%, rgba(255,255,255,0) 50%); }
+  .sweep { position: absolute; top: -20%; bottom: -20%; width: 30%; pointer-events: none;
+           background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0) 100%); transform: skewX(-18deg); }
+  .base { position: relative; width: 1500px; height: 30px; margin-left: -100px; border-radius: 4px 4px 26px 26px;
+          background: linear-gradient(180deg, #e9eaee 0%, #bfc1c7 45%, #8e9097 100%); box-shadow: 0 2px 0 #5c5e64; }
+  .base::before { content: ''; position: absolute; left: 50%; top: 0; width: 230px; height: 11px; margin-left: -115px;
+                  border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #9da0a6, #c9cbd0); }
+  .floor { position: absolute; left: 50%; width: 1500px; height: 120px; margin-left: -750px; border-radius: 50%;
+           background: radial-gradient(ellipse at center, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 70%); filter: blur(10px); }
+
+  /* phone (a generic one, drawn here) */
+  .phone { position: absolute; width: 404px; height: 850px; border-radius: 66px; background: #0b0b0d; padding: 14px;
+           box-shadow: 0 0 0 2.5px #34343a, 0 0 0 7px #121214, 0 50px 120px rgba(0,0,0,0.65); }
+  .phone .glass { position: relative; width: 100%; height: 100%; border-radius: 53px; overflow: hidden; background: #111; }
+  .phone .cam { position: absolute; left: 50%; top: 18px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%;
+                background: #050506; box-shadow: 0 0 0 2px #1d1d22; z-index: 3; }
+
+  .kicker { font-weight: 600; font-size: 26px; letter-spacing: 0.28em; text-transform: uppercase; color: #ff8a2a; }
+  .pill { display: inline-block; padding: 20px 46px; border-radius: 999px; background: #1f3a68; color: #fff; font-weight: 600; font-size: 38px; letter-spacing: -0.01em; }
+</style>
+</head>
+<body>
+
+<!-- 1. 19,569 -->
+<div class="scene" id="s1">
+  <div class="center big" id="s1num" style="top:300px;font-size:300px">19,569</div>
+  <div class="center grey" id="s1sub" style="top:660px;font-size:46px;font-weight:500;letter-spacing:-0.01em">mother tongues were reported in India's 2011 Census.</div>
+</div>
+
+<!-- 2. Many were never written down. -->
+<div class="scene" id="s2">
+  <div class="center big" style="top:330px;font-size:170px">
+    <span class="line"><span class="w">Many</span> <span class="w">were</span> <span class="w">never</span></span>
+    <span class="line"><span class="w">written</span> <span class="w">down.</span></span>
+  </div>
+</div>
+
+<!-- 3. Their stories live only in voices. -->
+<div class="scene" id="s3">
+  <div class="center big" style="top:330px;font-size:170px">
+    <span class="line"><span class="w">Their</span> <span class="w">stories</span> <span class="w">live</span></span>
+    <span class="line"><span class="w">only</span> <span class="w">in</span> <span class="w grad-saffron">voices.</span></span>
+  </div>
+</div>
+
+<!-- 4. Until now. -->
+<div class="scene" id="s4">
+  <div class="center big" id="s4t" style="top:410px;font-size:250px">Until now.</div>
+</div>
+
+<!-- 5. logo slam on the site's paper colour -->
+<div class="scene" id="s5" style="background:#f4f1ea">
+  <img id="s5logo" src="assets/logo.png" style="position:absolute;left:50%;top:170px;width:1000px;margin-left:-500px">
+  <div class="center" id="s5sub" style="top:800px;font-size:52px;font-weight:600;color:#1d1d1f;letter-spacing:-0.02em">The archive for India's endangered dialects.</div>
+</div>
+
+<!-- 6. laptop: record any voice / consent -->
+<div class="scene" id="s6" style="perspective:2600px;perspective-origin:50% 40%">
+  <div class="glow" id="s6g1" style="left:300px;top:300px;width:900px;height:700px;background:#2340b0"></div>
+  <div class="glow" id="s6g2" style="left:900px;top:350px;width:800px;height:600px;background:#c8691c"></div>
+  <div class="center big" id="s6h1" style="top:70px;font-size:110px">Record any voice.</div>
+  <div class="center big" id="s6h2" style="top:70px;font-size:110px">With the speaker's <span class="grad-saffron">consent.</span></div>
+  <div class="laptop" id="s6lap">
+    <div class="lid"><div class="glass">
+      <img id="s6a" src="assets/d_home.jpg"><img id="s6b" src="assets/d_new3.jpg">
+      <div class="reflect"></div><div class="sweep" id="s6sw"></div></div></div>
+    <div class="base"></div>
+  </div>
+</div>
+
+<!-- 7. phone: right in your browser -->
+<div class="scene" id="s7" style="perspective:2200px">
+  <div class="glow" id="s7g" style="left:1050px;top:150px;width:800px;height:800px;background:#2340b0"></div>
+  <div id="s7h" class="big" style="position:absolute;left:170px;top:330px;font-size:118px;width:900px">Right in your<br>browser.</div>
+  <div id="s7s" class="grey" style="position:absolute;left:174px;top:640px;font-size:48px;font-weight:500;letter-spacing:-0.01em">Phone or laptop. Even offline.</div>
+  <div class="phone" id="s7p" style="left:1180px;top:115px"><div class="cam"></div><div class="glass">
+    <img src="assets/m_new1.jpg"><div class="reflect"></div><div class="sweep" id="s7sw"></div></div></div>
+</div>
+
+<!-- 8. Vani writes it down: kinetic transcript -->
+<div class="scene" id="s8">
+  <div class="glow" id="s8g" style="left:560px;top:260px;width:800px;height:560px;background:#2340b0"></div>
+  <div class="center big" id="s8h" style="top:120px;font-size:96px"><span class="grad-blue">Vani</span> writes it down.</div>
+  <div class="center kicker" id="s8k" style="top:345px">Beary &nbsp;·&nbsp; verified</div>
+  <div class="center" id="s8kn" style="top:410px;font-family:'Noto Sans Kannada';font-weight:600;font-size:128px;letter-spacing:0">ನಿಂಕೆಲ್ಲ ಎಪ್ಪ ಬುಂದಿ ಬಂದಮಾ</div>
+  <div class="center grey" id="s8tr" style="top:640px;font-family:'Newsreader';font-style:italic;font-size:58px">ninkella eppa bundi bandama</div>
+  <div class="center big" id="s8en" style="top:745px;font-size:84px;font-weight:600"><span class="grad-blue">“When will you all come?”</span></div>
+  <div id="s8wave" style="position:absolute;left:460px;top:925px;width:1000px;height:80px;display:flex;align-items:center;gap:6px"></div>
+</div>
+
+<!-- 9. people make it right: two phones -->
+<div class="scene" id="s9" style="perspective:2200px">
+  <div class="glow" id="s9g" style="left:560px;top:380px;width:800px;height:600px;background:#c8691c"></div>
+  <div class="center big" id="s9h" style="top:70px;font-size:110px">People make it <span class="grad-saffron">right.</span></div>
+  <div class="center grey" id="s9s" style="top:205px;font-size:46px;font-weight:500">Native speakers correct. Verifiers approve.</div>
+  <div class="phone" id="s9p1" style="left:520px;top:300px"><div class="cam"></div><div class="glass"><img src="assets/m_review.jpg"><div class="reflect"></div></div></div>
+  <div class="phone" id="s9p2" style="left:996px;top:300px"><div class="cam"></div><div class="glass"><img src="assets/m_rec2.jpg"><div class="reflect"></div></div></div>
+</div>
+
+<!-- 10. 140 dialects: the shelf -->
+<div class="scene" id="s10" style="perspective:2600px">
+  <div class="glow" id="s10g" style="left:460px;top:300px;width:1000px;height:700px;background:#2340b0"></div>
+  <div class="center big" id="s10h" style="top:58px;font-size:120px"><span class="grad-saffron">140</span> dialects.</div>
+  <div class="center grey" id="s10s" style="top:200px;font-size:46px;font-weight:500">Every one waiting for a voice.</div>
+  <div class="laptop" id="s10lap">
+    <div class="lid"><div class="glass">
+      <img id="s10a" src="assets/d_shelf1.jpg"><img id="s10b" src="assets/d_shelf2.jpg"><img id="s10c" src="assets/d_shelf3.jpg">
+      <div class="reflect"></div><div class="sweep" id="s10sw"></div></div></div>
+    <div class="base"></div>
+  </div>
+</div>
+
+<!-- 11. research -->
+<div class="scene" id="s11">
+  <div class="center kicker" id="s11k" style="top:170px">Our research</div>
+  <div id="s11old" class="big grey" style="position:absolute;top:330px;font-size:230px;width:1920px;text-align:center">44.6%</div>
+  <div id="s11oldl" class="grey" style="position:absolute;top:590px;font-size:40px;width:1920px;text-align:center;font-weight:500">errors with automatic language detection</div>
+  <div id="s11new" class="big grad-saffron" style="position:absolute;top:300px;font-size:300px;width:1920px;text-align:center">37.7%</div>
+  <div id="s11newl" style="position:absolute;top:640px;font-size:44px;width:1920px;text-align:center;font-weight:600">with the stand-in language Vani picks.</div>
+  <div class="center grey" id="s11n" style="top:900px;font-size:28px;font-weight:500">Character error rate on 100 Odia utterances from the public FLEURS benchmark.</div>
+</div>
+
+<!-- 12. end card -->
+<div class="scene" id="s12" style="background:#f4f1ea">
+  <img id="s12logo" src="assets/logo.png" style="position:absolute;left:50%;top:120px;width:700px;margin-left:-350px">
+  <div class="center" id="s12tag" style="top:560px;font-family:'Newsreader';font-size:76px;color:#1d1d1f;letter-spacing:-0.01em">Every voice you record keeps a language <i style="color:#2340b0">alive.</i></div>
+  <div class="center" id="s12url" style="top:712px"><span class="pill">swara-veda.vercel.app</span></div>
+  <div class="center" id="s12cred" style="top:900px;font-size:26px;color:#6e6e73;font-weight:500">A mini project of the Department of CSE, RV Institute of Technology and Management</div>
+</div>
+
+<div id="fade" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none"></div>
+<div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const expo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, x) => a + (b - a) * x;
+
+// a waveform for the transcript scene (deterministic heights)
+(() => { const w = $('s8wave'); for (let i = 0; i < 90; i++) { const b = document.createElement('div');
+  b.style.cssText = 'width:5px;border-radius:3px;background:#5b7cff;opacity:.9'; w.appendChild(b); } })();
+
+// reveal a word: slide up out of its line, with a little blur
+function reveal(el, t, start, dur = 0.32) {
+  const e = expo(prog(t, start, start + dur));
+  el.style.transform = `translateY(${(1 - e) * 105}%)`;
+  el.style.opacity = e;
+  el.style.filter = `blur(${(1 - e) * 10}px)`;
+}
+function fadeUp(el, t, start, dur = 0.45, dist = 30) {
+  const e = eo(prog(t, start, start + dur));
+  el.style.opacity = e;
+  el.style.transform = `translateY(${(1 - e) * dist}px)`;
+  el.style.filter = `blur(${(1 - e) * 8}px)`;
+}
+function out(el, t, start, dur = 0.2) {
+  const e = prog(t, start, start + dur);
+  if (e > 0) { el.style.opacity = (parseFloat(el.style.opacity || 1)) * (1 - e); }
+}
+function sweep(el, t, a, b) { el.style.left = `${lerp(-40, 130, eio(prog(t, a, b)))}%`; }
+function glow(el, t, a, peak = 0.45) { el.style.opacity = peak * eo(prog(t, a, a + 0.8)); }
+
+const SCENES = [['s1', 0, 1.98], ['s2', 2.0, 3.98], ['s3', 4.0, 5.98], ['s4', 6.0, 7.78], ['s5', 8.0, 10.0], ['s6', 10.0, 13.0],
+  ['s7', 13.0, 15.5], ['s8', 15.5, 18.0], ['s9', 18.0, 20.5], ['s10', 20.5, 23.0], ['s11', 23.0, 25.86], ['s12', 26.0, 30.01]];
+
+window.render = (t) => {
+  for (const [id, a, b] of SCENES) $(id).style.display = t >= a && t < b ? 'block' : 'none';
+
+  // 1
+  { const e = expo(prog(t, 0.25, 0.85)); const n = $('s1num');
+    n.style.opacity = e; n.style.filter = `blur(${(1 - e) * 24}px)`; n.style.transform = `scale(${lerp(1.12, 1, e) + 0.02 * prog(t, 0.85, 2)})`;
+    fadeUp($('s1sub'), t, 0.9); }
+  // 2, 3: word by word on the half beats
+  [...document.querySelectorAll('#s2 .w')].forEach((w, i) => reveal(w, t, 2.05 + i * 0.25));
+  [...document.querySelectorAll('#s3 .w')].forEach((w, i) => reveal(w, t, 4.05 + i * 0.25));
+  // 4: Until now. then pushes toward the camera into the gap
+  { const el = $('s4t'); const e = expo(prog(t, 6.05, 6.5)); const push = Math.pow(prog(t, 7.0, 7.78), 2.2);
+    el.style.opacity = e * (1 - prog(t, 7.6, 7.78)); el.style.filter = `blur(${(1 - e) * 20 + push * 14}px)`;
+    el.style.transform = `scale(${lerp(0.92, 1, e) + push * 0.9})`; el.style.letterSpacing = `${-0.045 + push * 0.08}em`; }
+  // 5: logo slam
+  { const e = expo(prog(t, 8.0, 8.4)); const l = $('s5logo');
+    l.style.transform = `scale(${lerp(1.35, 1, e) - 0.03 * prog(t, 8.4, 10)})`; l.style.filter = `blur(${(1 - e) * 16}px)`; l.style.opacity = e;
+    fadeUp($('s5sub'), t, 8.55); }
+  $('flash').style.opacity = t >= 8.0 && t < 8.25 ? 1 - prog(t, 8.0, 8.25) : (t >= 26.0 && t < 26.25 ? 1 - prog(t, 26.0, 26.25) : 0);
+  // 6: laptop rises and opens toward us
+  { const e = expo(prog(t, 10.0, 11.0)); const d = prog(t, 11.0, 13.0);
+    $('s6lap').style.transform = `translateY(${lerp(620, 118, e)}px) rotateX(${lerp(52, 8, e) - 5 * d}deg) rotateY(${lerp(-14, 0, e)}deg) scale(${lerp(0.72, 0.9, e) + 0.05 * d})`;
+    $('s6b').style.opacity = prog(t, 11.6, 11.8);
+    sweep($('s6sw'), t, 10.6, 11.6);
+    glow($('s6g1'), t, 10.1, 0.35); glow($('s6g2'), t, 10.3, 0.25);
+    fadeUp($('s6h1'), t, 10.2); out($('s6h1'), t, 11.45, 0.15);
+    fadeUp($('s6h2'), t, 11.65); }
+  // 7: phone swings in
+  { const e = expo(prog(t, 13.0, 13.9)); const d = prog(t, 13.9, 15.5);
+    $('s7p').style.transform = `translateX(${lerp(700, 0, e)}px) rotateY(${lerp(-55, -14, e) + 8 * d}deg) rotateZ(${lerp(6, 0, e)}deg)`;
+    fadeUp($('s7h'), t, 13.15, 0.5, 40); fadeUp($('s7s'), t, 13.75);
+    sweep($('s7sw'), t, 13.7, 14.8); glow($('s7g'), t, 13.1, 0.4); }
+  // 8: the transcript types itself
+  { fadeUp($('s8h'), t, 15.55); fadeUp($('s8k'), t, 15.8);
+    const kn = $('s8kn'); const e = prog(t, 15.95, 16.65); kn.style.clipPath = `inset(0 ${(1 - e) * 100}% 0 0)`; kn.style.opacity = e > 0 ? 1 : 0;
+    fadeUp($('s8tr'), t, 16.6); fadeUp($('s8en'), t, 16.95, 0.5, 40); glow($('s8g'), t, 15.6, 0.3);
+    [...$('s8wave').children].forEach((b, i) => {
+      const on = prog(t, 15.7 + i * 0.008, 15.9 + i * 0.008);
+      const h = 10 + 60 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.23 + t * 6) * Math.cos(i * 0.07 - t * 2.3));
+      b.style.height = `${h * on}px`; b.style.opacity = 0.25 + 0.75 * on * (i / 90 < prog(t, 15.95, 16.65) ? 1 : 0.35); }); }
+  // 9: two phones rise and fan out
+  { const e = expo(prog(t, 18.0, 18.8)); const d = prog(t, 18.8, 20.5);
+    $('s9p1').style.transform = `translateY(${lerp(700, 0, e)}px) rotateZ(${lerp(0, -7, e) - 1 * d}deg) translateX(${lerp(240, 0, e)}px)`;
+    $('s9p2').style.transform = `translateY(${lerp(820, 30, e)}px) rotateZ(${lerp(0, 7, e) + 1 * d}deg) translateX(${lerp(-240, 0, e)}px)`;
+    fadeUp($('s9h'), t, 18.1); fadeUp($('s9s'), t, 18.55); glow($('s9g'), t, 18.1, 0.35); }
+  // 10: the shelf, pushing in
+  { const e = expo(prog(t, 20.5, 21.3)); const d = prog(t, 21.3, 23.0);
+    $('s10lap').style.transform = `translateY(${lerp(360, 92, e)}px) rotateX(${lerp(26, 4, e)}deg) scale(${lerp(0.82, 0.86, e) + 0.04 * d})`;
+    $('s10b').style.opacity = prog(t, 21.45, 21.6); $('s10c').style.opacity = prog(t, 22.2, 22.4);
+    fadeUp($('s10h'), t, 20.55); fadeUp($('s10s'), t, 21.0); sweep($('s10sw'), t, 21.0, 22.2); glow($('s10g'), t, 20.6, 0.3); }
+  // 11: 44.6% gives way to 37.7%
+  { fadeUp($('s11k'), t, 23.05);
+    const o = $('s11old'); const ol = $('s11oldl');
+    const e1 = expo(prog(t, 23.2, 23.7)); const mv = eio(prog(t, 24.0, 24.45));
+    o.style.opacity = e1 * (1 - 0.75 * mv); o.style.filter = `blur(${(1 - e1) * 18 + mv * 6}px)`;
+    o.style.transform = `translateX(${-mv * 500}px) scale(${1 - 0.5 * mv})`;
+    ol.style.opacity = e1 * (1 - mv);
+    const n = $('s11new'); const e2 = expo(prog(t, 24.15, 24.7));
+    n.style.opacity = e2; n.style.filter = `blur(${(1 - e2) * 20}px)`; n.style.transform = `translateX(${(1 - e2) * 200 + 170 * e2}px) scale(${lerp(1.2, 1, e2)})`;
+    fadeUp($('s11newl'), t, 24.6); $('s11newl').style.transform += ' translateX(170px)';
+    fadeUp($('s11n'), t, 24.9); }
+  // 12: end card
+  { const e = expo(prog(t, 26.0, 26.45)); const l = $('s12logo');
+    l.style.transform = `scale(${lerp(1.3, 1, e)})`; l.style.filter = `blur(${(1 - e) * 14}px)`; l.style.opacity = e;
+    fadeUp($('s12tag'), t, 26.55, 0.6); fadeUp($('s12url'), t, 27.05, 0.5); fadeUp($('s12cred'), t, 27.4, 0.5); }
+  $('fade').style.opacity = prog(t, 29.3, 30.0);
+};
+window.ready = async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  return true;
+};
+</script>
+</body>
+</html>
