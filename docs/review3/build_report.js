@@ -1,7 +1,7 @@
 // Mini project report, built to the department's "Format for Preparation of
 // Project Report" (Times New Roman; chapter 16/18 pt, sections 16, sub-
 // sections 14, body 12 justified at 1.5 spacing; margins L 1.25", R 1.0",
-// T/B 0.75"; college name in the header; department, academic year and page
+// T/B 0.75"; no running header (the team asked for it off); department, academic year and page
 // number in the footer; preliminary pages in lower-case Roman numerals).
 //
 // usage: node build_report.js OUT.docx [pages.json]
@@ -12,7 +12,7 @@ const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, AlignmentType, Table, TableRow, TableCell, WidthType, BorderStyle,
   ImageRun, ShadingType, VerticalAlign, LevelFormat, TabStopType, Header, Footer, PageNumber, NumberFormat,
-  PageBreak, SectionType, LeaderType,
+  PageBreak, SectionType,
 } = require('docx');
 
 const OUT = process.argv[2];
@@ -150,7 +150,7 @@ const pageOf = (key) => (PAGES[key] !== undefined ? String(PAGES[key]) : '0');
 function listLine(left, right, size, indent = 0, bold = false) {
   return new Paragraph({
     children: [r(left, { size, b: bold }), r('\t'), r(right, { size, b: bold })],
-    tabStops: [{ type: TabStopType.RIGHT, position: TEXT_W, leader: LeaderType.DOT }],
+    tabStops: [{ type: TabStopType.RIGHT, position: TEXT_W }],
     indent: { left: indent, hanging: 0 }, spacing: { ...LINE15, after: 0 },
   });
 }
@@ -643,14 +643,14 @@ function figuresPages() {
   const out = [heading('LIST OF FIGURES', 'lof')];
   out.push(new Paragraph({ children: [r('Fig No.', { b: true }), r('\t'), r('Title', { b: true }), r('\t'), r('Page No.', { b: true })], tabStops: [{ type: TabStopType.LEFT, position: 1100 }, { type: TabStopType.RIGHT, position: TEXT_W }], spacing: { after: 120 } }));
   LOF.forEach((f) => out.push(new Paragraph({ children: [r(f.num), r('\t'), r(f.text), r('\t'), r(pageOf(f.key))],
-    tabStops: [{ type: TabStopType.LEFT, position: 1100 }, { type: TabStopType.RIGHT, position: TEXT_W, leader: LeaderType.DOT }], spacing: { ...LINE15, after: 0 } })));
+    tabStops: [{ type: TabStopType.LEFT, position: 1100 }, { type: TabStopType.RIGHT, position: TEXT_W }], spacing: { ...LINE15, after: 0 } })));
   return out;
 }
 function tablesPages() {
   const out = [heading('LIST OF TABLES', 'lot')];
   out.push(new Paragraph({ children: [r('Table No.', { b: true }), r('\t'), r('Title', { b: true }), r('\t'), r('Page No.', { b: true })], tabStops: [{ type: TabStopType.LEFT, position: 1100 }, { type: TabStopType.RIGHT, position: TEXT_W }], spacing: { after: 120 } }));
   LOT.forEach((f) => out.push(new Paragraph({ children: [r(f.num), r('\t'), r(f.text), r('\t'), r(pageOf(f.key))],
-    tabStops: [{ type: TabStopType.LEFT, position: 1100 }, { type: TabStopType.RIGHT, position: TEXT_W, leader: LeaderType.DOT }], spacing: { ...LINE15, after: 0 } })));
+    tabStops: [{ type: TabStopType.LEFT, position: 1100 }, { type: TabStopType.RIGHT, position: TEXT_W }], spacing: { ...LINE15, after: 0 } })));
   return out;
 }
 const ABBR = [
@@ -678,8 +678,7 @@ function abbrPages() {
 }
 
 // ---------------------------------------------------------------- document
-const header = new Header({ children: [new Paragraph({ children: [r('RV Institute of Technology and Management', { size: 11, b: true })], alignment: AlignmentType.CENTER,
-  border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: '000000', space: 4 } } })] });
+const header = new Header({ children: [new Paragraph({ children: [] })] }); // no running header
 const footer = new Footer({ children: [new Paragraph({
   children: [r('Department of Computer Science and Engineering', { size: 10 }), r('\t'), r(YEAR, { size: 10 }), r('\t'),
     new TextRun({ children: [PageNumber.CURRENT], font: F, size: 20 })],
@@ -697,7 +696,7 @@ const doc = new Document({
   ] },
   sections: [
     { properties: { page }, children: cover },
-    { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } }, type: SectionType.NEXT_PAGE }, headers: { default: new Header({ children: [new Paragraph({ children: [] })] }) }, footers: { default: footer }, children: prelim },
+    { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } }, type: SectionType.NEXT_PAGE }, headers: { default: header }, footers: { default: footer }, children: prelim },
     { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } }, type: SectionType.NEXT_PAGE }, headers: { default: header }, footers: { default: footer }, children: B },
   ],
 });
