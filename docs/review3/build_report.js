@@ -163,22 +163,37 @@ const heading = (text, key) => {
 const TEAM = [['Laksh Yadav', '1RF24CS094'], ['Mikul Swamy', '1RF24CS103'], ['Mohamad Aashim', '1RF24CS105'], ['Mohamed Ali', '1RF24CS106']];
 const TITLE = 'SwaraVeda: A Community-Driven Digital Archive for Endangered Indian Dialects';
 const GUIDE = ['Mrs. Priyanka K R', 'Assistant Professor', 'Department of Computer Science and Engineering'];
+const NO_BORDER = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+const NO_BORDERS = { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER };
+// Team names and USNs. On the cover: a centred two-column block. On the declaration:
+// Name / USN / Signature columns with a heading row and a line to sign on.
 function teamTable(withSign) {
-  const w = withSign ? [3400, 2400, 2840] : [4320, 4320];
+  const w = withSign ? [3300, 2300, 3066] : [3000, 2000];
+  const total = w.reduce((a, b) => a + b, 0);
+  const cell = (text, j, head) => new TableCell({
+    width: { size: w[j], type: WidthType.DXA }, verticalAlign: VerticalAlign.BOTTOM,
+    borders: head ? { ...NO_BORDERS, bottom: { style: BorderStyle.SINGLE, size: 6, color: '000000' } }
+      : (withSign && j === 2 ? { ...NO_BORDERS, bottom: { style: BorderStyle.DOTTED, size: 4, color: '808080' } } : NO_BORDERS),
+    margins: { left: 120, right: 120 },
+    children: [new Paragraph({ children: [r(text, { size: 12, b: head || j === 0 })],
+      alignment: withSign ? (j === 0 ? AlignmentType.LEFT : AlignmentType.CENTER) : (j === 0 ? AlignmentType.LEFT : AlignmentType.RIGHT),
+      spacing: { before: withSign && !head ? 200 : 0, after: withSign ? 80 : 60 } })],
+  });
+  const rows = (withSign ? [['Name', 'USN', 'Signature', true]] : []).concat(TEAM.map(([n, u]) => [n, u, '', false]));
   return new Table({
-    width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: w, alignment: AlignmentType.CENTER,
-    rows: TEAM.map(([n, u]) => new TableRow({ children: [n, u, ...(withSign ? [''] : [])].map((c, j) => new TableCell({
-      width: { size: w[j], type: WidthType.DXA }, borders: { top: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }, bottom: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }, left: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }, right: { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' } },
-      children: [new Paragraph({ children: [r(c, { size: 12, b: j === 0 })], alignment: j === 0 ? AlignmentType.LEFT : AlignmentType.CENTER, spacing: { after: 100 } })],
-    })) })),
+    width: { size: total, type: WidthType.DXA }, columnWidths: w, alignment: AlignmentType.CENTER,
+    rows: rows.map(([n, u, sgn, head]) => new TableRow({ children: [n, u, ...(withSign ? [sgn] : [])].map((c, j) => cell(c, j, head)) })),
   });
 }
 const logo = () => new Paragraph({ children: [new ImageRun({ data: fs.readFileSync(A('docs/review3/assets/rvitm_logo.png')), type: 'png', transformation: { width: 300, height: 86 }, altText: { title: 'RVITM', description: 'RV Institute of Technology and Management logo', name: 'logo' } })], alignment: AlignmentType.CENTER, spacing: { after: 200 } });
 
+const vtuLogo = () => new Paragraph({ children: [new ImageRun({ data: fs.readFileSync(A('docs/review3/assets/vtu_logo.png')), type: 'png', transformation: { width: 104, height: 104 }, altText: { title: 'VTU', description: 'Visvesvaraya Technological University logo', name: 'vtu-logo' } })], alignment: AlignmentType.CENTER, spacing: { after: 200 } });
+
 // ---------------------------------------------------------------- cover
 const cover = [
   C('**VISVESVARAYA TECHNOLOGICAL UNIVERSITY**', { size: 14, after: 0 }),
-  C('Jnana Sangama, Belagavi - 590018', { after: 300 }),
+  C('Jnana Sangama, Belagavi - 590018', { after: 160 }),
+  vtuLogo(),
   C('A Mini Project Report (BCS586) on', { size: 13, after: 120 }),
   C(`**${TITLE}**`, { size: 18, after: 300 }),
   C('*Submitted in partial fulfilment of the requirements for the award of the degree of*', { after: 0 }),
@@ -682,7 +697,7 @@ const doc = new Document({
   ] },
   sections: [
     { properties: { page }, children: cover },
-    { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } }, type: SectionType.NEXT_PAGE }, headers: { default: header }, footers: { default: footer }, children: prelim },
+    { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } }, type: SectionType.NEXT_PAGE }, headers: { default: new Header({ children: [new Paragraph({ children: [] })] }) }, footers: { default: footer }, children: prelim },
     { properties: { page: { ...page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } }, type: SectionType.NEXT_PAGE }, headers: { default: header }, footers: { default: footer }, children: B },
   ],
 });
