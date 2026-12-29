@@ -25,7 +25,7 @@ const FPS = 30, DUR = 30;
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error',
     '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
     '-i', music,
-    '-filter:a', 'loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.8:level=false', '-ar', '48000',
+    '-filter:a', 'aresample=48000,lowpass=f=16000,loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.7:level=false',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
     '-c:a', 'aac', '-b:a', '256k', '-t', String(DUR), '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = FPS * DUR;
