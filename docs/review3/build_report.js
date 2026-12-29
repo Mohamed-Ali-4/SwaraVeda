@@ -419,6 +419,7 @@ B.push(...table('Main REST API endpoints', [
 B.push(...chapter('Implementation'));
 B.push(P('This chapter describes how the design was implemented: the technology stack, the transcription pipeline, the correction workflow, search, export and the proxy-selection feature.'));
 B.push(section('Technology Stack'));
+B.push(P('Table 5.1 lists the technologies used in each layer of SwaraVeda and the purpose each one serves.'));
 B.push(...table('Technology stack', [
   ['Layer', 'Technology', 'Purpose'],
   ['Frontend', 'React 18, TypeScript, Vite, Tailwind CSS', 'Recording wizard, synchronised editor, search'],
@@ -591,7 +592,7 @@ REFS.forEach((ref, i) => B.push(new Paragraph({
 
 // appendices ------------------------------------------------------------------
 B.push(heading('APPENDIX A: CO-PO MAPPING AND JUSTIFICATION', 'appA'));
-B.push(P('The course outcomes (COs) of the mini project are mapped below to the programme outcomes PO1 to PO12 (1: low, 2: medium, 3: high correlation; blank: none).'));
+B.push(P('The course outcomes (COs) of the mini project are mapped below to the programme outcomes PO1 to PO12 (1: low, 2: medium, 3: high correlation; blank: none); Table A.1 gives the mapping.'));
 B.push(...numbered([
   '**CO1:** Identify a real-world problem through a literature survey and define its objectives and scope.',
   '**CO2:** Design a solution with suitable architecture, data model and algorithms, documented with UML diagrams.',
@@ -611,6 +612,7 @@ const coTable = (() => { const saved = chap; chap = 'A'; tabN = 0; const t = tab
 B.push(...coTable);
 B.push(P('**Justification.** CO1 maps strongly to PO2 (problem analysis), since the gap was identified from a survey of 27 works. CO2 maps strongly to PO3 (design of solutions) through the three-tier architecture, data model and proxy-selection algorithm. CO3 maps strongly to PO3 and PO5 (modern tool usage): React, FastAPI, PostgreSQL with pgvector, Whisper and ffmpeg, with 127 automated tests and continuous integration. CO4 maps strongly to PO2 and PO4 (investigation of complex problems) through the benchmark with bootstrap confidence intervals and sign tests. CO5 maps strongly to PO8 (ethics), through dual consent and the CARE principles, and to PO9 and PO10 (teamwork and communication), through the report, the review presentations and the conference paper; PO6 and PO7 are addressed by preserving the cultural heritage of dialect communities, and PO12 by learning new speech technology independently.'));
 B.push(heading('APPENDIX B: SUSTAINABLE DEVELOPMENT GOAL MAPPING', 'appB'));
+B.push(P('Table B.1 maps SwaraVeda to the UN Sustainable Development Goals and targets it contributes to.'));
 const sdgTable = (() => { const saved = chap; chap = 'B'; tabN = 0; const t = table('Mapping to the UN Sustainable Development Goals', [
   ['SDG', 'Target', 'How SwaraVeda contributes'],
   ['SDG 11: Sustainable cities and communities', '11.4: Protect and safeguard the world\'s cultural and natural heritage', 'Records and preserves oral songs, stories and speech of endangered dialects'],
@@ -667,13 +669,13 @@ const ABBR = [
 ];
 function abbrPages() {
   const out = [heading('LIST OF SYMBOLS, ACRONYMS AND NOMENCLATURE', 'abbr')];
-  const w = [2400, 6240];
+  const w = [2200, 6440];
   out.push(new Table({ width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: w,
     rows: [['Symbol / Acronym', 'Meaning'], ...ABBR].map((row, i) => new TableRow({ children: row.map((c, j) => new TableCell({
-      width: { size: w[j], type: WidthType.DXA }, margins: { top: 30, bottom: 30, left: 90, right: 90 },
+      width: { size: w[j], type: WidthType.DXA }, margins: { top: 0, bottom: 0, left: 90, right: 90 },
       borders: { top: thin, bottom: thin, left: thin, right: thin },
       shading: i === 0 ? { type: ShadingType.CLEAR, fill: 'D9D9D9', color: 'auto' } : undefined,
-      children: [new Paragraph({ children: runs(i === 0 ? `**${c}**` : c, 12), spacing: { line: 288 } })] })) })) }));
+      children: [new Paragraph({ children: runs(i === 0 ? `**${c}**` : c, 12), spacing: { line: 360 } })] })) })) }));
   return out;
 }
 
