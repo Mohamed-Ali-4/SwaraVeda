@@ -1,5 +1,6 @@
 """Transcription pipeline that runs inside the API as a background task when
 hosted NLP is configured (see app.nlp). Mirrors what the local ML worker does."""
+import json
 import logging
 import tempfile
 from datetime import datetime, timezone
@@ -10,7 +11,7 @@ import httpx
 from sqlalchemy import text
 from sqlmodel import Session, select
 
-from app import audio, nlp
+from app import audio, language, nlp
 from app.config import USER_AGENT, settings
 from app.db import new_session
 from app.models import Dialect, Job, Recording, Segment
@@ -90,12 +91,15 @@ def run_transcription(job_id: UUID) -> None:
             _update_job(session, job, status="running", progress=5, error=None)
 
             dialect = session.get(Dialect, rec.dialect_id) if rec.dialect_id else None
+            code, source = language.hint(rec, dialect)
             with tempfile.TemporaryDirectory() as tmp:
                 prepared = _prepare_audio(rec, Path(tmp))
                 _update_job(session, job, progress=25)
+                if not code:
+                    code = language.detect(prepared.path, Path(tmp))
+                    _update_job(session, job, progress=45)
                 segments, duration = nlp.transcribe_audio(
-                    prepared.path.read_bytes(), prepared.path.name,
-                    dialect.asr_language if dialect else None,
+                    prepared.path.read_bytes(), prepared.path.name, code,
                 )
             duration = prepared.duration or duration
             _update_job(session, job, progress=70)
@@ -119,7 +123,9 @@ def run_transcription(job_id: UUID) -> None:
                     session.rollback()
                     logger.exception("Embedding failed for recording %s", rec.id)
 
-            _update_job(session, job, status="completed", progress=100)
+            # Which language Vani listened for, shown on the recording page.
+            _update_job(session, job, status="completed", progress=100,
+                        result=json.dumps({"language": code, "source": source}))
             logger.info("Job %s completed: %d segments", job_id, len(saved))
         except Exception as e:
             logger.exception("Job %s failed", job_id)

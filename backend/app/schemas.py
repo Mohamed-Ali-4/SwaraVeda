@@ -4,7 +4,18 @@ from typing import Optional, List
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from app.language import CHOOSABLE as ASR_LANGUAGES
 from app.phone import normalize_phone
+
+
+def _asr_language(v: Optional[str]) -> Optional[str]:
+    """A Whisper language code Vani can listen for, or None to let Vani decide."""
+    if v is None or not v.strip():
+        return None
+    v = v.strip().lower()
+    if v not in ASR_LANGUAGES:
+        raise ValueError("Vani can't listen for that language")
+    return v
 
 
 class RoleEnum(str, Enum):
@@ -159,6 +170,13 @@ class RecordingIn(BaseModel):
     notes: Optional[str] = None
     # For reference recordings added from a link: the licence they were published under.
     licence: Optional[str] = Field(default=None, max_length=60)
+    # The language Vani listens for; empty means the dialect's, or Vani works it out.
+    asr_language: Optional[str] = None
+
+    @field_validator("asr_language")
+    @classmethod
+    def _language(cls, v: Optional[str]) -> Optional[str]:
+        return _asr_language(v)
 
     @field_validator("audio_url")
     @classmethod
@@ -177,6 +195,12 @@ class RecordingPatch(BaseModel):
     consent_ai_training: Optional[bool] = None
     status: Optional[RecordingStatus] = None
     notes: Optional[str] = None
+    asr_language: Optional[str] = None
+
+    @field_validator("asr_language")
+    @classmethod
+    def _language(cls, v: Optional[str]) -> Optional[str]:
+        return _asr_language(v)
 
 
 class RecordingOut(BaseModel):
@@ -197,6 +221,7 @@ class RecordingOut(BaseModel):
     licence: str
     status: str
     notes: Optional[str] = None
+    asr_language: Optional[str] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -219,10 +244,20 @@ class SegmentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ListenedFor(BaseModel):
+    """The language Vani used for the current transcript and how it was chosen:
+    "chosen" by the contributor, the "dialect"'s language, from the dialect's
+    "script", or "detected" by Vani. code is None if Vani couldn't tell."""
+    code: Optional[str] = None
+    name: Optional[str] = None
+    source: str
+
+
 class RecordingDetail(BaseModel):
     recording: RecordingOut
     segments: List[SegmentOut]
     latest_job: Optional["JobOut"] = None
+    language: Optional[ListenedFor] = None
 
 
 class SegmentPatch(BaseModel):

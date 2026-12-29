@@ -1,0 +1,178 @@
+{
+ "taken": "2026-11-25",
+ "source": "public API of the live archive",
+ "recordings": [
+  {
+   "dialect_id": "5a248958-11f2-4d68-920d-0a4f0f6f38e1",
+   "speaker": "speaker-1",
+   "duration_seconds": "12.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 8039,
+     "corrected": false,
+     "changed": false,
+     "verified": false
+    },
+    {
+     "start_ms": 8039,
+     "end_ms": 11179,
+     "corrected": false,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": "63a4dd55-0bdf-4dba-87c0-437a894fa0de",
+   "speaker": "speaker-2",
+   "duration_seconds": "4.0",
+   "status": "verified",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 4140,
+     "corrected": true,
+     "changed": false,
+     "verified": true
+    }
+   ]
+  },
+  {
+   "dialect_id": "b1420889-b248-4855-985c-a19fa88764e2",
+   "speaker": "speaker-3",
+   "duration_seconds": "10.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 7379,
+     "corrected": true,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": "4dd3f8cd-156b-4bf4-8e1e-c51c00777c30",
+   "speaker": "speaker-4",
+   "duration_seconds": "6.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 4779,
+     "corrected": true,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": "5a248958-11f2-4d68-920d-0a4f0f6f38e1",
+   "speaker": "speaker-5",
+   "duration_seconds": "4.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 3000,
+     "corrected": false,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": null,
+   "speaker": "speaker-6",
+   "duration_seconds": "4.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 3300,
+     "corrected": false,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": "e73c078b-d36c-4a63-bee5-7818eddc3166",
+   "speaker": "speaker-7",
+   "duration_seconds": "9.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 8519,
+     "corrected": false,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": null,
+   "speaker": "speaker-8",
+   "duration_seconds": "5.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 4920,
+     "corrected": false,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": "7ddc3027-f4fd-489a-8583-8db72f8f6e62",
+   "speaker": "speaker-9",
+   "duration_seconds": "8.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 5400,
+     "corrected": true,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": "69edbdc5-a7c8-4b8a-b935-250ee6b9b969",
+   "speaker": "speaker-10",
+   "duration_seconds": "4.0",
+   "status": "transcribed",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 3899,
+     "corrected": false,
+     "changed": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "dialect_id": "69edbdc5-a7c8-4b8a-b935-250ee6b9b969",
+   "speaker": "speaker-11",
+   "duration_seconds": "9.0",
+   "status": "verified",
+   "passages": [
+    {
+     "start_ms": 0,
+     "end_ms": 6080,
+     "corrected": true,
+     "changed": false,
+     "verified": true
+    }
+   ]
+  }
+ ]
+}

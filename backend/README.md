@@ -58,9 +58,19 @@ Full, clickable reference at `/docs`.
 - **Hosted** (`GROQ_API_KEY` set): the API runs `app/pipeline.py` as a
   background task — download audio, pre-process it (`app/audio.py`: ffmpeg
   to 16 kHz mono Opus, 80 Hz high-pass, loudness normalisation; nothing is
-  trimmed, so timestamps match the original), Whisper large-v3 via Groq (with the
-  dialect's `asr_language` hint), save segments, embed them via Hugging
+  trimmed, so timestamps match the original), Whisper large-v3 via Groq in the
+  language chosen by `app/language.py`, save segments, embed them via Hugging
   Face Inference (`HF_TOKEN`). Nothing is loaded into memory.
+
+  The language, in order: the recording's own `asr_language` (picked on
+  upload), the dialect's `asr_language`, a language that writes the
+  dialect's script (Odia script is heard as Hindi, the paper's lowest-error
+  proxy), else Vani works it out. Whisper's own guess is kept if it is an
+  Indian language or English; otherwise the first 20 s are transcribed as
+  each Indian language and the chat model picks the version made of real
+  words. The language used is stored on the job and shown on the recording
+  page. `POST /recordings/{id}/transcribe` answers 409 once any passage is
+  corrected or verified, since a new transcript would replace them.
 - **Local worker**: `python -m worker.main` (install
   `requirements-worker.txt`) polls for queued jobs and runs
   faster-whisper, optional pyannote diarization and sentence-transformers

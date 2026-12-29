@@ -8,6 +8,7 @@ import { errorMessage } from '../lib/api';
 import { isOffline, savePending, sendRecording } from '../lib/offline';
 import { useDialects } from '../lib/dialects';
 import { capitalize, clock } from '../lib/format';
+import { SPOKEN_LANGUAGES, languageName } from '../lib/languages';
 import { input } from '../lib/styles';
 import { useToast } from '../lib/toast';
 import { genres } from '../lib/types';
@@ -164,7 +165,7 @@ export default function NewRecording() {
   const [error, setError] = useState('');
   const [form, setForm] = useState({
     title: '', dialect_id: params.get('dialect') ?? '', genre: '', speaker_name: '', speaker_age_group: '',
-    recorded_place: '', recorded_at: '', notes: '',
+    recorded_place: '', recorded_at: '', notes: '', asr_language: '',
   });
   const [consentPublic, setConsentPublic] = useState(false);
   const [consentAi, setConsentAi] = useState(false);
@@ -251,6 +252,7 @@ export default function NewRecording() {
   };
 
   const uploading = progress !== null;
+  const dialectLanguage = languageName(dialects.find((d) => d.id === form.dialect_id)?.asr_language);
   const setField = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
   return (
@@ -355,6 +357,18 @@ export default function NewRecording() {
                 <input id="rec-speaker" value={form.speaker_name} onChange={setField('speaker_name')} className={input} />
               </Field>
             </div>
+            <Field
+              label="Language Vani listens for"
+              htmlFor="rec-language"
+              hint={dialectLanguage
+                ? 'Vani writes the words in this language’s script. Change it only if the speaker uses another language.'
+                : 'Vani writes the words in this language’s script. Pick the language the speech is, or is closest to.'}
+            >
+              <select id="rec-language" value={form.asr_language} onChange={setField('asr_language')} className={input}>
+                <option value="">{dialectLanguage ? `Same as the dialect (${dialectLanguage})` : 'Not sure: let Vani work it out'}</option>
+                {SPOKEN_LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+              </select>
+            </Field>
             <fieldset>
               <legend className="mb-2 text-sm font-medium text-ink-soft">What kind of recording is it?</legend>
               <div className="flex flex-wrap gap-2">

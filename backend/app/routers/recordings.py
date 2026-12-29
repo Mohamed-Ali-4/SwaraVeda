@@ -1,3 +1,4 @@
+import json
 import uuid as uuidlib
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List
@@ -15,7 +16,7 @@ from app.schemas import (
 )
 from app.auth import can_see_private, current_user, optional_user
 from app.storage import StorageError, create_signed_upload, public_url
-from app import nlp
+from app import language, nlp
 from app.pipeline import run_transcription
 
 # A job that hasn't reported progress for this long is assumed dead (e.g. the
@@ -45,6 +46,23 @@ def _latest_job(session: Session, recording_id: UUID) -> Optional[Job]:
     return session.exec(
         select(Job).where(Job.recording_id == recording_id).order_by(Job.created_at.desc())
     ).first()
+
+
+def _listened_for(session: Session, recording_id: UUID) -> Optional[dict]:
+    """The language the latest finished transcription used (see app.pipeline)."""
+    job = session.exec(
+        select(Job).where(Job.recording_id == recording_id, Job.kind == "transcribe",
+                          Job.status == "completed", Job.result.is_not(None))
+        .order_by(Job.created_at.desc())
+    ).first()
+    try:
+        info = json.loads(job.result) if job else None
+    except ValueError:
+        return None
+    if not isinstance(info, dict) or not info.get("source"):
+        return None
+    code = info.get("language")
+    return {"code": code, "name": language.NAMES.get(code, code), "source": info["source"]}
 
 
 def _is_active(job: Optional[Job]) -> bool:
@@ -136,7 +154,10 @@ def get_recording(
     segments = session.exec(
         select(Segment).where(Segment.recording_id == recording_id).order_by(Segment.seq)
     ).all()
-    return {"recording": rec, "segments": segments, "latest_job": _latest_job(session, recording_id)}
+    return {
+        "recording": rec, "segments": segments, "latest_job": _latest_job(session, recording_id),
+        "language": _listened_for(session, recording_id),
+    }
 
 
 @router.patch("/{recording_id}", response_model=RecordingOut)
@@ -189,6 +210,18 @@ def transcribe(
     latest = _latest_job(session, recording_id)
     if _is_active(latest):
         return latest
+    # A new transcript replaces every passage, so never run over people's work.
+    reviewed = session.exec(
+        select(func.count()).select_from(Segment).where(
+            Segment.recording_id == recording_id,
+            (Segment.corrected_text.is_not(None)) | (Segment.verified_at.is_not(None)),
+        )
+    ).one()
+    if reviewed:
+        raise HTTPException(
+            409, "People have already corrected this transcript, so Vani won't replace it. "
+                 "Edit the passages instead.",
+        )
 
     job = Job(recording_id=recording_id, kind="transcribe", status="queued")
     rec.status = "transcribing"
