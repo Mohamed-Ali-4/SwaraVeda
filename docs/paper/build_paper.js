@@ -62,7 +62,7 @@ const TCap = (num, str) => [
 ];
 const thin = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
 const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
-function table(rows, widths, { hlRows = [] } = {}) {
+function table(rows, widths, { hlRows = [], pad = 60 } = {}) {
   const total = widths.reduce((a, b) => a + b, 0);
   return new Table({
     width: { size: total, type: WidthType.DXA }, columnWidths: widths,
@@ -70,7 +70,7 @@ function table(rows, widths, { hlRows = [] } = {}) {
       tableHeader: i === 0,
       children: row.map((c, j) => new TableCell({
         width: { size: widths[j], type: WidthType.DXA },
-        margins: { top: 30, bottom: 30, left: 60, right: 60 },
+        margins: { top: 30, bottom: 30, left: pad, right: pad },
         verticalAlign: VerticalAlign.CENTER,
         borders: { top: i === 0 ? thin : none, bottom: (i === 0 || i === rows.length - 1) ? thin : none, left: none, right: none },
         children: [new Paragraph({
@@ -214,7 +214,7 @@ B.push(table([
   ['Yerukula', 'te', '1', '1', '1', '1', '0'],
   ['No dialect', '-', '2', '2', '2', '0', '0'],
   ['Total', '', '11', '11', '12', '5', '2'],
-], [1240, 560, 520, 700, 700, 720, 600]));
+], [1060, 500, 440, 780, 760, 840, 660], { pad: 40 }));
 B.push(new Paragraph({ children: [], spacing: { after: 80 } }));
 B.push(H2('B', 'Benchmark on an unsupported Indian language'));
 B.push(P('To measure the method now, we apply Algorithm 1 to Odia. Odia is a scheduled language of India, but Whisper does not support it: the recognition API rejects its language code. It is therefore in the same position as an unsupported dialect, while the FLEURS benchmark [@conneau] supplies human-verified transcripts that play the role of the community’s verified corrections. We drew a random sample (fixed seed) of 100 utterances from the FLEURS Odia development split (81 distinct sentences, 19.1 min of read speech). The candidates were Bengali and Assamese, Odia’s closest supported relatives in the Eastern Indo-Aryan family; Hindi, the most widely used supported Indo-Aryan language; and automatic identification. Each clip passed through the same pre-processing and Whisper large-v3 call as in the archive (Section III). Whisper writes its draft in the script of the proxy language, so each draft was mapped into Odia script character by character using the parallel layout of the Brahmic Unicode blocks before scoring; a dialect whose proxy uses another script needs the same step. CER and WER follow Eq. (1) after removing punctuation and normalising Unicode to NFC, and each candidate is also compared with automatic identification utterance by utterance, with a two-sided sign test.'));
