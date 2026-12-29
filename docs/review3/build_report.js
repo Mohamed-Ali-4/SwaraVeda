@@ -200,7 +200,7 @@ const cover = [
 const certificate = [
   logo(),
   C('**DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING**', { size: 14, after: 300 }),
-  C('**BONAFIDE CERTIFICATE**', { size: 16, after: 300 }),
+  C('**CERTIFICATE**', { size: 16, after: 300 }),
   P(`Certified that the mini project work titled **"${TITLE}"** is carried out by **Laksh Yadav (1RF24CS094), Mikul Swamy (1RF24CS103), Mohamad Aashim (1RF24CS105)** and **Mohamed Ali (1RF24CS106)**, bonafide students of RV Institute of Technology and Management, Bengaluru, in partial fulfilment of the requirements of the Mini Project (BCS586) of the Bachelor of Engineering in Computer Science and Engineering of the Visvesvaraya Technological University, Belagavi, during the academic year ${YEAR}. It is certified that all corrections and suggestions indicated during the internal assessment have been incorporated in the report. The project report has been approved as it satisfies the academic requirements in respect of the mini project work prescribed for the said degree.`),
   ...blank(4),
   new Table({
