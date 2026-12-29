@@ -4,6 +4,7 @@ import {
   HiOutlinePlay, HiOutlinePause, HiOutlineSparkles, HiOutlineChevronLeft, HiOutlineLockClosed,
   HiOutlineGlobe, HiOutlinePencilAlt, HiOutlineTrash, HiOutlineLocationMarker, HiOutlineUser,
   HiOutlineCalendar, HiOutlineClock, HiOutlineRewind, HiOutlineFastForward, HiOutlineExclamation,
+  HiOutlineTranslate,
 } from 'react-icons/hi';
 import api, { errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -11,9 +12,10 @@ import { useDialects } from '../lib/dialects';
 import { capitalize, clock, date, duration } from '../lib/format';
 import { useNlpStatus } from '../lib/nlp';
 import { loadPeaks, useAudioPlayer } from '../lib/player';
+import { LANGUAGE_SOURCES, SPOKEN_LANGUAGES, languageName } from '../lib/languages';
 import { input } from '../lib/styles';
 import { useToast } from '../lib/toast';
-import { genres, type Job, type Recording, type Segment } from '../lib/types';
+import { genres, type Job, type ListenedFor, type Recording, type Segment } from '../lib/types';
 import { Alert, Button, Card, Chip, EmptyState, Field, Kbd, PageSpinner, StatusBadge } from '../components/ui';
 import Waveform from '../components/Waveform';
 import SegmentItem from '../components/SegmentItem';
@@ -40,12 +42,60 @@ function JobBanner({ job, workerMode }: { job: Job; workerMode: boolean }) {
   );
 }
 
+/** The language options for a recording: the dialect's (or Vani's own choice), then every language. */
+function LanguageOptions({ dialectId }: { dialectId?: string | null }) {
+  const { dialects } = useDialects();
+  const fromDialect = languageName(dialects.find((d) => d.id === dialectId)?.asr_language);
+  return (
+    <>
+      <option value="">{fromDialect ? `Same as the dialect (${fromDialect})` : 'Let Vani work it out'}</option>
+      {SPOKEN_LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+    </>
+  );
+}
+
+/** Which language the transcript is in, and (for the uploader or a verifier) a way to redo it in another. */
+function LanguageLine({ rec, listened, canRedo, starting, onRedo }: {
+  rec: Recording; listened: ListenedFor | null; canRedo: boolean; starting: boolean; onRedo: (code: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState(rec.asr_language || '');
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-sunken px-4 py-3 text-sm text-ink-soft">
+      <HiOutlineTranslate className="w-4 h-4 shrink-0 text-lotus-500" />
+      {listened && (
+        <span>
+          {listened.code
+            ? <>Vani listened for <strong className="font-semibold text-ink">{listened.name}</strong><span className="text-muted"> · {LANGUAGE_SOURCES[listened.source]}</span></>
+            : 'Vani guessed the language of this transcript on its own.'}
+        </span>
+      )}
+      {canRedo && !open && (
+        <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>Wrong language or script?</Button>
+      )}
+      {canRedo && open && (
+        <span className="flex flex-wrap items-center gap-2">
+          <select value={choice} onChange={(e) => setChoice(e.target.value)} aria-label="Language Vani listens for"
+            className="rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-ink focus:border-saffron-500 focus:outline-none">
+            <LanguageOptions dialectId={rec.dialect_id} />
+          </select>
+          <Button size="sm" variant="ai" loading={starting} onClick={() => onRedo(choice)} icon={<HiOutlineSparkles className="w-4 h-4" />}>
+            Transcribe again
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+        </span>
+      )}
+    </div>
+  );
+}
+
 function DetailsEditor({ rec, onSaved, onClose }: { rec: Recording; onSaved: (r: Recording) => void; onClose: () => void }) {
   const toast = useToast();
   const { dialects } = useDialects();
   const [form, setForm] = useState({
     title: rec.title, dialect_id: rec.dialect_id || '', genre: rec.genre || '', speaker_name: rec.speaker_name || '',
     notes: rec.notes || '', consent_public: rec.consent_public, consent_ai_training: rec.consent_ai_training,
+    asr_language: rec.asr_language || '',
   });
   const [saving, setSaving] = useState(false);
 
@@ -59,6 +109,7 @@ function DetailsEditor({ rec, onSaved, onClose }: { rec: Recording; onSaved: (r:
         genre: form.genre || null,
         speaker_name: form.speaker_name || null,
         notes: form.notes || null,
+        asr_language: form.asr_language || null,
       });
       toast.success('Details saved.');
       onSaved(res.data);
@@ -74,7 +125,7 @@ function DetailsEditor({ rec, onSaved, onClose }: { rec: Recording; onSaved: (r:
       <Field label="Title" htmlFor="ed-title">
         <input id="ed-title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={input} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Dialect" htmlFor="ed-dialect">
           <select id="ed-dialect" value={form.dialect_id} onChange={(e) => setForm({ ...form, dialect_id: e.target.value })} className={input}>
             <option value="">Not set</option>
@@ -85,6 +136,11 @@ function DetailsEditor({ rec, onSaved, onClose }: { rec: Recording; onSaved: (r:
           <select id="ed-genre" value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} className={input}>
             <option value="">Not set</option>
             {genres.map((g) => <option key={g} value={g}>{capitalize(g)}</option>)}
+          </select>
+        </Field>
+        <Field label="Language Vani listens for" htmlFor="ed-language">
+          <select id="ed-language" value={form.asr_language} onChange={(e) => setForm({ ...form, asr_language: e.target.value })} className={input}>
+            <LanguageOptions dialectId={form.dialect_id} />
           </select>
         </Field>
         <Field label="Speaker" htmlFor="ed-speaker">
@@ -125,6 +181,7 @@ export default function RecordingDetail() {
   const [recording, setRecording] = useState<Recording | null>(null);
   const [segments, setSegments] = useState<Segment[]>([]);
   const [job, setJob] = useState<Job | null>(null);
+  const [listened, setListened] = useState<ListenedFor | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [peaks, setPeaks] = useState<number[] | null>(null);
@@ -144,6 +201,7 @@ export default function RecordingDetail() {
       setRecording(res.data.recording);
       setSegments(res.data.segments);
       setJob(res.data.latest_job);
+      setListened(res.data.language ?? null);
     }), [id]);
 
   useEffect(() => {
@@ -247,6 +305,23 @@ export default function RecordingDetail() {
     }
   };
 
+  const transcribeIn = async (code: string) => {
+    setStarting(true);
+    try {
+      if ((recording?.asr_language || '') !== code) {
+        const res = await api.patch(`/recordings/${id}`, { asr_language: code || null });
+        setRecording(res.data);
+      }
+      const res = await api.post(`/recordings/${id}/transcribe`);
+      setJob(res.data);
+      setRecording((r) => (r ? { ...r, status: 'transcribing' } : r));
+    } catch (err) {
+      toast.error(errorMessage(err, 'Could not start transcription'));
+    } finally {
+      setStarting(false);
+    }
+  };
+
   const remove = async () => {
     try {
       await api.delete(`/recordings/${id}`);
@@ -330,6 +405,14 @@ export default function RecordingDetail() {
               {job?.status === 'failed' ? 'Try transcribing again' : 'Transcribe with AI'}
             </Button>
           </div>
+        )}
+        {segments.length > 0 && !jobActive && (listened || (canManage && counts.corrected + counts.verified === 0)) && (
+          <LanguageLine
+            key={`${job?.id}-${recording.asr_language}`}
+            rec={recording} listened={listened} starting={starting} onRedo={transcribeIn}
+            // A new transcript replaces the passages, so it's offered only before anyone corrects them.
+            canRedo={canManage && counts.corrected + counts.verified === 0}
+          />
         )}
       </Card>
 

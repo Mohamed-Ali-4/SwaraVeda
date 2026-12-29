@@ -75,3 +75,22 @@ def prepare_file(src: Path, workdir: Path) -> Prepared:
     duration = probe_duration(src) or probe_duration(out)
     logger.info("Pre-processed %s: %.1f s, %d KB", src.name, duration or 0, out.stat().st_size // 1024)
     return Prepared(out, duration, True)
+
+
+def head(src: Path, workdir: Path, seconds: float) -> Path:
+    """The first `seconds` of a prepared file, for quick checks such as working
+    out the language. Returns the file itself if it can't be cut."""
+    if not available():
+        return src
+    out = workdir / f"{src.stem}-head{src.suffix}"
+    cmd = [
+        "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(src), "-t", str(seconds), "-c", "copy", str(out),
+    ]
+    try:
+        result = subprocess.run(cmd, capture_output=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return src
+    if result.returncode != 0 or not out.exists() or out.stat().st_size == 0:
+        return src
+    return out

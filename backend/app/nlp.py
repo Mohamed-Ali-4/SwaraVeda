@@ -4,6 +4,7 @@ free-tier server."""
 import json
 import logging
 import math
+import time
 
 import httpx
 
@@ -42,9 +43,14 @@ def _raise_for(resp: httpx.Response, service: str) -> None:
     raise NLPError(f"{service} returned {resp.status_code}: {detail}")
 
 
-def transcribe_audio(audio: bytes, filename: str, language: str | None = None) -> tuple[list[dict], float | None]:
-    """Returns (segments, duration_seconds). Segments carry seq, start_ms,
-    end_ms and asr_text, the same shape the local worker produces."""
+# How long to wait for the transcription service's rate limit to clear. Vani
+# may send a dozen short requests while working out a recording's language.
+RATE_LIMIT_WAITS = (5, 15, 30)
+
+
+def recognise(audio: bytes, filename: str, language: str | None = None) -> dict:
+    """Whisper's full answer: text, segments, duration and, when no language
+    was given, the language it detected (by name, e.g. "Kannada")."""
     data = {
         "model": settings.GROQ_ASR_MODEL,
         "response_format": "verbose_json",
@@ -52,15 +58,30 @@ def transcribe_audio(audio: bytes, filename: str, language: str | None = None) -
     }
     if language:
         data["language"] = language
-    resp = httpx.post(
-        f"{settings.GROQ_BASE_URL.rstrip('/')}/audio/transcriptions",
-        headers=_groq_headers(),
-        data=data,
-        files={"file": (filename, audio)},
-        timeout=300,
-    )
+    for wait in (*RATE_LIMIT_WAITS, None):
+        resp = httpx.post(
+            f"{settings.GROQ_BASE_URL.rstrip('/')}/audio/transcriptions",
+            headers=_groq_headers(),
+            data=data,
+            files={"file": (filename, audio)},
+            timeout=300,
+        )
+        if resp.status_code != 429 or wait is None:
+            break
+        try:
+            wait = min(60.0, max(float(resp.headers.get("retry-after", wait)), 1.0))
+        except ValueError:
+            pass
+        logger.info("Transcription service is rate limited; retrying in %.0f s", wait)
+        time.sleep(wait)
     _raise_for(resp, "Transcription service")
-    body = resp.json()
+    return resp.json()
+
+
+def transcribe_audio(audio: bytes, filename: str, language: str | None = None) -> tuple[list[dict], float | None]:
+    """Returns (segments, duration_seconds). Segments carry seq, start_ms,
+    end_ms and asr_text, the same shape the local worker produces."""
+    body = recognise(audio, filename, language)
 
     segments = []
     for seg in body.get("segments") or []:
@@ -160,6 +181,38 @@ def _chat(payload: dict) -> httpx.Response:
             _chat_model = replacement
             resp = httpx.post(url, headers=_groq_headers(), json={**payload, "model": replacement}, timeout=60)
     return resp
+
+
+PICK_LANGUAGE_PROMPT = """One audio clip was transcribed several times by a speech recogniser,
+each time told to expect a different language. Told the wrong language, it still
+writes the sounds down, spelled in that language's script, so most versions are
+sounds without meaning. Told the right language, it writes real words and sentences.
+
+Which version is made of real, meaningful words in the language it is labelled
+with? The speech may be a dialect, so judge by real words, not perfect grammar.
+If none is clearly real, pick the version whose words come closest to a real
+language. Reply with JSON only: {"language": "<code>", "sure": true or false}"""
+
+
+def pick_language(versions: dict[str, tuple[str, str]]) -> tuple[str | None, bool]:
+    """versions maps a language code to (language name, transcript). Returns
+    the code whose transcript is real language, and whether the model is sure."""
+    lines = "\n".join(f"{code} ({name}): {text}" for code, (name, text) in versions.items())
+    resp = _chat({
+        "messages": [
+            {"role": "system", "content": PICK_LANGUAGE_PROMPT},
+            {"role": "user", "content": lines},
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": 0,
+    })
+    _raise_for(resp, "Language check")
+    try:
+        out = json.loads(resp.json()["choices"][0]["message"]["content"])
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise NLPError("Language check returned an unreadable answer")
+    code = str(out.get("language") or "").strip().lower()
+    return (code if code in versions else None), bool(out.get("sure"))
 
 
 def translate_text(text: str, dialect: str | None = None, script: str | None = None) -> dict:

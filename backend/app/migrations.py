@@ -29,7 +29,7 @@ COLUMNS = {
         "consent_public boolean not null default false",
         "consent_ai_training boolean not null default false",
         "licence text default 'CC-BY-NC-4.0'", "status text not null default 'uploaded'",
-        "notes text", "created_at timestamptz default now()",
+        "notes text", "asr_language text", "created_at timestamptz default now()",
     ],
     "segments": [
         "recording_id uuid", "seq int", "start_ms int", "end_ms int", "asr_text text",

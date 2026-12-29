@@ -54,6 +54,8 @@ class Recording(SQLModel, table=True):
     licence: str = "CC-BY-NC-4.0"
     status: str = "uploaded"
     notes: Optional[str] = None
+    # The language Vani listens for, if the contributor chose one (see app.language).
+    asr_language: Optional[str] = None
     created_at: datetime = Field(default_factory=_utcnow)
 
 

@@ -44,6 +44,7 @@ create table if not exists recordings (
   licence text default 'CC-BY-NC-4.0',
   status text not null default 'uploaded',
   notes text,
+  asr_language text,
   created_at timestamptz default now()
 );
 

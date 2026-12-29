@@ -6,6 +6,7 @@ import api, { errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useDialects } from '../lib/dialects';
 import { date, initials } from '../lib/format';
+import { LANGUAGE_NAMES as PROXY_LANGS } from '../lib/languages';
 import { input } from '../lib/styles';
 import { useToast } from '../lib/toast';
 import { Alert, Button, Card, EmptyState, Field, PageHeader } from '../components/ui';
@@ -129,10 +130,6 @@ interface Comparison {
   } | null;
 }
 
-const PROXY_LANGS: Record<string, string> = {
-  kn: 'Kannada', ml: 'Malayalam', ta: 'Tamil', te: 'Telugu', hi: 'Hindi', mr: 'Marathi', bn: 'Bengali',
-  gu: 'Gujarati', pa: 'Punjabi', ur: 'Urdu', ne: 'Nepali', as: 'Assamese', si: 'Sinhala', sa: 'Sanskrit', en: 'English',
-};
 const langName = (code?: string | null) => (!code || code === 'auto' ? 'Detect automatically' : PROXY_LANGS[code] ?? code);
 const pct = (v?: number | null) => (v == null ? '—' : `${(v * 100).toFixed(1)}%`);
 

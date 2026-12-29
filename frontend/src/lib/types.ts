@@ -29,7 +29,16 @@ export interface Recording {
   licence: string;
   status: RecordingStatus;
   notes?: string;
+  /** The language Vani listens for, if the contributor chose one. */
+  asr_language?: string | null;
   created_at: string;
+}
+
+/** The language Vani used for the current transcript, and how it was chosen. */
+export interface ListenedFor {
+  code: string | null;
+  name: string | null;
+  source: 'chosen' | 'dialect' | 'script' | 'detected';
 }
 
 export interface Segment {

@@ -1,3 +1,4 @@
+import { LANGUAGE_NAMES as ASR_NAMES } from './languages';
 import type { Dialect } from './types';
 
 /** Broad regions of India, in the order the shelf runs: south to north, then east to the islands. */
@@ -183,12 +184,6 @@ const ZONE_HINTS: [RegExp, ZoneId][] = [
   [/chhattisgarh|odisha|jharkhand|madhya/i, 'central'],
   [/uttar|bihar|himachal|uttarakhand|jammu|kashmir|ladakh|punjab|haryana|delhi|bengal/i, 'north'],
 ];
-
-const ASR_NAMES: Record<string, string> = {
-  kn: 'Kannada', ta: 'Tamil', te: 'Telugu', ml: 'Malayalam', hi: 'Hindi', mr: 'Marathi',
-  bn: 'Bengali', gu: 'Gujarati', pa: 'Punjabi', ur: 'Urdu', ne: 'Nepali', as: 'Assamese',
-  si: 'Sinhala', sa: 'Sanskrit', en: 'English',
-};
 
 export interface ShelfDialect extends Dialect {
   native: string;
